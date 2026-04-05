@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Movies">
+<meta name="theme-color" content="#f7f4ee">
+<title>Movies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f4ee;
+  --bg2: #efebe2;
+  --surface: #ffffff;
+  --surface2: #f2efe8;
+  --ink: #1a1612;
+  --ink2: #6b6358;
+  --ink3: #b0a99e;
+  --rule: rgba(26,22,18,0.1);
+  --rule2: rgba(26,22,18,0.06);
+  --red: #8b1a1a;
+  --red-bg: #f9f0f0;
+  --teal: #1a4a4a;
+  --teal-bg: #eef4f4;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; }
+body { display: flex; flex-direction: column; }
+
+/* MASTHEAD */
+.masthead {
+  background: var(--ink);
+  padding: 14px 18px 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.masthead-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bg);
+  line-height: 1;
+}
+.masthead-title em { font-style: italic; color: var(--bg2); font-weight: 300; }
+.masthead-issue {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(247,244,238,0.35);
+  letter-spacing: 0.08em;
+  text-align: right;
+  line-height: 1.6;
+}
+
+/* FILTER BAR */
+.filter-bar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.fp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding: 10px 14px 10px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.fp.active { color: var(--ink); border-bottom-color: var(--ink); }
+.fp-divider { width: 1px; height: 12px; background: var(--rule); margin: 0 4px; flex-shrink: 0; }
+
+/* NAV */
+.nav {
+  display: flex;
+  background: var(--ink);
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex: 1;
+  padding: 11px 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(247,244,238,0.35);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s;
+}
+.nav-btn .ni { font-size: 16px; }
+.nav-btn.active { color: var(--bg); }
+.nav-btn.active .ni { opacity: 1; }
+
+/* SCREENS */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.screen { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; }
+.screen.active { display: block; }
+
+/* SCREEN HEADER */
+.screen-head {
+  padding: 18px 18px 0;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 0;
+}
+.screen-head-title {
+  font-family: var(--font-serif);
+  font-size: 42px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.screen-head-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink3);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+  padding-bottom: 14px;
+}
+
+/* STAT ROW */
+.stat-row {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface2);
+}
+.stat-cell {
+  flex: 1;
+  padding: 10px 14px;
+  border-right: 1px solid var(--rule);
+  text-align: center;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1;
+}
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--ink3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* MOVIE ROW — newspaper style */
+.movie-list { padding: 0 18px 100px; }
+.movie-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule2);
+  position: relative;
+}
+.movie-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink3);
+  min-width: 22px;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+.movie-industry-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex-shrink: 0;
+  min-height: 40px;
+}
+.movie-industry-bar.bollywood { background: var(--red); }
+.movie-industry-bar.hollywood { background: var(--teal); }
+.movie-content { flex: 1; min-width: 0; }
+.movie-title-text {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.movie-byline {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.movie-actor-line {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+.movie-note-line {
+  font-size: 12px;
+  color: var(--ink2);
+  margin-top: 4px;
+  line-height: 1.4;
+  font-weight: 300;
+}
+.movie-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.act-btn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+}
+.act-del { background: transparent; color: var(--ink3); }
+.act-del:active { background: var(--red-bg); color: var(--red); }
+.act-edit { background: var(--surface2); color: var(--ink2); }
+.act-edit:active { background: var(--bg2); }
+.act-list { background: var(--ink); color: var(--bg); }
+.act-list:active { opacity: 0.7; }
+.act-listed { background: var(--surface2); color: var(--ink3); cursor: default; }
+.act-done { background: var(--teal-bg); color: var(--teal); }
+.act-done:active { opacity: 0.7; }
+
+/* TYPE TAG */
+.type-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 2px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.type-tag.series { background: var(--bg2); color: var(--ink2); }
+.type-tag.movie { display: none; }
+
+/* ACTOR SECTION */
+.actor-list { padding: 0 18px 100px; }
+.actor-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule2);
+}
+.actor-initial {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--ink2);
+  flex-shrink: 0;
+}
+.actor-info { flex: 1; }
+.actor-name-text {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.actor-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.actor-note-text {
+  font-size: 12px;
+  font-style: italic;
+  font-family: var(--font-serif);
+  color: var(--ink2);
+  margin-top: 3px;
+}
+.actor-del-btn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink3);
+  cursor: pointer;
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  letter-spacing: 0.06em;
+}
+.actor-del-btn:active { color: var(--red); }
+
+/* ADD FORM */
+.add-wrap { padding: 18px 18px 100px; }
+.form-block { margin-bottom: 24px; }
+.form-block-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.form-group { margin-bottom: 12px; }
+.form-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  display: block;
+  margin-bottom: 5px;
+}
+input[type=text], select, textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-bottom: 1.5px solid var(--ink3);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 400;
+  padding: 9px 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  transition: border-color 0.15s;
+}
+textarea { resize: none; height: 60px; font-size: 14px; font-family: var(--font); line-height: 1.5; }
+input:focus, select:focus, textarea:focus { border-bottom-color: var(--ink); }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23b0a99e' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  font-family: var(--font);
+  font-size: 14px;
+}
+select option { background: #fff; font-family: var(--font); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.submit-btn {
+  width: 100%;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 14px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 4px;
+}
+.submit-btn:active { opacity: 0.75; }
+
+/* EMPTY */
+.empty-state {
+  padding: 60px 18px;
+  text-align: center;
+}
+.empty-state-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.empty-state-sub { font-size: 13px; color: var(--ink3); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,22,18,0.5);
+  z-index: 100;
+  display: none;
+  align-items: flex-end;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--bg);
+  width: 100%;
+  padding: 22px 18px 40px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-top: 3px solid var(--ink);
+}
+.modal-head {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-cancel {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 12px;
+  cursor: pointer;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 75px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 9px 18px;
+  opacity: 0;
+  transition: all 0.2s;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* DIVIDER */
+.rule-divider { height: 1px; background: var(--rule); margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-title">M<em>o</em>vies</div>
+  <div class="masthead-issue" id="masthead-date"></div>
+</div>
+
+<div class="filter-bar" id="filter-bar"></div>
+
+<div class="screens">
+
+  <!-- WATCHED -->
+  <div class="screen active" id="screen-watched">
+    <div class="screen-head">
+      <div class="screen-head-title">All Time Favourites</div>
+      <div class="screen-head-count" id="watched-count"></div>
+    </div>
+    <div class="stat-row" id="watched-stats"></div>
+    <div class="movie-list" id="watched-list"></div>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div class="screen" id="screen-watchlist">
+    <div class="screen-head">
+      <div class="screen-head-title">To Watch</div>
+      <div class="screen-head-count" id="watchlist-count"></div>
+    </div>
+    <div class="stat-row" id="watchlist-stats"></div>
+    <div class="movie-list" id="watchlist-list"></div>
+  </div>
+
+  <!-- PEOPLE -->
+  <div class="screen" id="screen-actors">
+    <div class="screen-head">
+      <div class="screen-head-title">People</div>
+      <div class="screen-head-count" id="actors-count"></div>
+    </div>
+    <div class="actor-list" id="actors-list"></div>
+    <div style="padding: 0 18px 20px;">
+      <div class="form-block-title" style="margin-top:8px;">Add person</div>
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" id="actor-name" placeholder="e.g. Shah Rukh Khan" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Industry</label>
+          <select id="actor-industry">
+            <option value="Bollywood">Bollywood</option>
+            <option value="Hollywood">Hollywood</option>
+            <option value="Both">Both</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select id="actor-role">
+            <option value="Actor">Actor</option>
+            <option value="Actress">Actress</option>
+            <option value="Director">Director</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note</label>
+        <input type="text" id="actor-note" placeholder="e.g. watch Dil Chahta Hai" />
+      </div>
+      <button class="submit-btn" onclick="addActor()">Add to People</button>
+    </div>
+  </div>
+
+  <!-- ADD -->
+  <div class="screen" id="screen-add">
+    <div class="add-wrap">
+      <div class="form-block">
+        <div class="form-block-title">Add to watched</div>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" id="add-title" placeholder="Movie or series name" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Industry</label>
+            <select id="add-industry">
+              <option value="Bollywood">Bollywood</option>
+              <option value="Hollywood">Hollywood</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="add-type">
+              <option value="Movie">Movie</option>
+              <option value="Series">Series</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Actor / Director</label>
+          <input type="text" id="add-actor" placeholder="Optional" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note</label>
+          <textarea id="add-note" placeholder="Your thoughts..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="addWatched()">Add to Watched</button>
+      </div>
+
+      <div class="rule-divider"></div>
+
+      <div class="form-block" style="margin-top:24px;">
+        <div class="form-block-title">Add to watchlist</div>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" id="wl-title" placeholder="Movie or series name" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Industry</label>
+            <select id="wl-industry">
+              <option value="Bollywood">Bollywood</option>
+              <option value="Hollywood">Hollywood</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="wl-type">
+              <option value="Movie">Movie</option>
+              <option value="Series">Series</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Actor / Director</label>
+          <input type="text" id="wl-actor" placeholder="Optional" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note</label>
+          <input type="text" id="wl-note" placeholder="e.g. recommended by friend" />
+        </div>
+        <button class="submit-btn" onclick="addWatchlist()">Add to Watchlist</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('watched',this)"><span class="ni">★</span>Watched</button>
+  <button class="nav-btn" onclick="showScreen('watchlist',this)"><span class="ni">◎</span>Watchlist</button>
+  <button class="nav-btn" onclick="showScreen('actors',this)"><span class="ni">◈</span>People</button>
+  <button class="nav-btn" onclick="showScreen('add',this)"><span class="ni">+</span>Add</button>
+</nav>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-head">Edit entry</div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" id="edit-title" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <select id="edit-industry">
+          <option value="Bollywood">Bollywood</option>
+          <option value="Hollywood">Hollywood</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="edit-type">
+          <option value="Movie">Movie</option>
+          <option value="Series">Series</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Actor / Director</label>
+      <input type="text" id="edit-actor" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note</label>
+      <textarea id="edit-note"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeEdit()">Cancel</button>
+      <button class="submit-btn" style="flex:2;margin-top:0;" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let watched = load('mv_watched', [
+  {id:1,title:"The Longest Ride",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:2,title:"Notebook",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:3,title:"A Week Away",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:4,title:"2 Hearts",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:5,title:"Love in Store",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:6,title:"Stars Fell on Alabama",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:7,title:"Charlie St. Cloud",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:8,title:"Roped",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:9,title:"Christmas at the Palace",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:10,title:"Just Friends",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:11,title:"The Big Wedding",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:12,title:"Some Kind of Beautiful",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:13,title:"Last Christmas",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:14,title:"Then Came You",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:15,title:"The Space Between Us",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:16,title:"Chemical Hearts",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:17,title:"The California Christmas",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:18,title:"17 Again",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:19,title:"Me Before You",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:20,title:"Love, Rosie",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:21,title:"The Lucky One",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:22,title:"We're the Millers",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:23,title:"Slaughterhouse Rulez",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:24,title:"Magic Camp",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:25,title:"Dirty Grandpa",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:26,title:"The Proposal",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:27,title:"The Change-Up",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:28,title:"The Girl Next Door",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:29,title:"Love the Coopers",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:30,title:"Definitely, Maybe",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:31,title:"Just Go with It",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:32,title:"The Wedding Ringer",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:33,title:"Skyfall",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:34,title:"Casino Royale",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:35,title:"The Holiday",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:36,title:"Made of Honor",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:37,title:"That's My Boy",industry:"Hollywood",type:"Movie",actor:"Adam Sandler",note:null},
+  {id:38,title:"Grown Ups",industry:"Hollywood",type:"Movie",actor:"Adam Sandler",note:null},
+  {id:39,title:"Grown Ups 2",industry:"Hollywood",type:"Movie",actor:"Adam Sandler",note:null},
+  {id:40,title:"The Hollars",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:41,title:"Johnny English",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:42,title:"Daddy's Home 2",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:43,title:"Top Gun",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:44,title:"I Love You, Beth Cooper",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:45,title:"Ticket to Paradise",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:46,title:"Ted 2",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:47,title:"Cars",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:48,title:"The Secret Life of Pets",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:49,title:"White Chicks",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:50,title:"American Pie (All Parts)",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:51,title:"Murder Mystery",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:52,title:"The Terminal",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:53,title:"Jackass 2",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:54,title:"Hereditary",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:55,title:"The Hitchhiker's Guide to the Galaxy",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:56,title:"Sausage Party",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:57,title:"Mission Impossible",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:58,title:"Bad Boys",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:59,title:"Virgin River",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:60,title:"Suits",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:61,title:"Gossip Girl",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:62,title:"Peaky Blinders",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:63,title:"How I Met Your Mother",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:64,title:"Friends",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:65,title:"Modern Family",industry:"Hollywood",type:"Series",actor:null,note:"S9 Ep1 & 16"},
+  {id:66,title:"The Office",industry:"Hollywood",type:"Series",actor:null,note:"Till Season 6"},
+  {id:67,title:"The OC",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:68,title:"The Blacklist",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:69,title:"Grey's Anatomy",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:70,title:"Sherlock Holmes",industry:"Hollywood",type:"Series",actor:null,note:"Wedding, The Woman, Sherlock Dies"},
+  {id:71,title:"No Entry",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:72,title:"Daring Baaz",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:73,title:"Ye Jawani Hai Deewani",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:74,title:"Zindagi Na Milegi Dobara",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:75,title:"Bhagam Bhaag",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:76,title:"Desi Boyz",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:77,title:"Chennai Express",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:78,title:"De Dana Dan",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:79,title:"Dream Girl",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:80,title:"Ready",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:81,title:"No Problem",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:82,title:"Houseful",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:83,title:"Jab We Met",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:84,title:"Singh Is Kinng",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:85,title:"PK",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:86,title:"Bhool Bhulaiyaa",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:87,title:"Partner",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:88,title:"Chup Chup Ke",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:89,title:"Welcome",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:90,title:"Khubsurat",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:91,title:"Rocky Aur Rani Kii Prem Kahaani",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:92,title:"Qarib Qarib Singlle",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:93,title:"Thank You",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:94,title:"Om Shanti Om",industry:"Bollywood",type:"Movie",actor:null,note:null},
+]);
+
+let watchlist = load('mv_watchlist', [
+  {id:200,title:"Normal People",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:201,title:"Meet the Parents",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:202,title:"The Fall Guy",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:203,title:"Bridge to Terabithia",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:204,title:"Black Mirror",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:205,title:"Black Mirror: Bandersnatch",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:206,title:"The Hangover",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:207,title:"The Sound of Music",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:208,title:"The Age of Adaline",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:209,title:"One Day",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:210,title:"Life Like",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:211,title:"One Tree Hill",industry:"Hollywood",type:"Series",actor:null,note:null},
+  {id:212,title:"Jerry Maguire",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:213,title:"The Perks of Being a Wallflower",industry:"Hollywood",type:"Movie",actor:null,note:null},
+  {id:214,title:"Ghajini",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:215,title:"21 Toppon Ki Salami",industry:"Bollywood",type:"Movie",actor:null,note:null},
+  {id:216,title:"Sarrainodu",industry:"Bollywood",type:"Movie",actor:"Allu Arjun",note:null},
+]);
+
+let actors = load('mv_actors', [
+  {id:300,name:"Allu Arjun",industry:"Bollywood",role:"Actor",note:"Watch Sarrainodu, Pushpa"},
+  {id:301,name:"Adam Sandler",industry:"Hollywood",role:"Actor",note:"Grown Ups, Murder Mystery"},
+  {id:302,name:"Priyadarshan",industry:"Bollywood",role:"Director",note:"Bhool Bhulaiyaa, Chup Chup Ke"},
+]);
+
+let activeFilters = new Set();
+let currentScreen = 'watched';
+let editingId = null;
+let editingList = null;
+
+// Set date
+document.getElementById('masthead-date').innerHTML = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showScreen(id, btn) {
+  currentScreen = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  updateFilters();
+  renderAll();
+}
+
+function updateFilters() {
+  const fb = document.getElementById('filter-bar');
+  if(currentScreen === 'actors' || currentScreen === 'add') { fb.innerHTML = ''; return; }
+  const pills = ['Bollywood','Hollywood','Movie','Series'];
+  fb.innerHTML = pills.map((p,i) =>
+    `${i===2?'<div class="fp-divider"></div>':''}
+     <div class="fp ${activeFilters.has(p)?'active':''}" onclick="toggleFilter('${p}')">${p}</div>`
+  ).join('');
+}
+
+function toggleFilter(key) {
+  if(activeFilters.has(key)) activeFilters.delete(key);
+  else activeFilters.add(key);
+  updateFilters();
+  renderAll();
+}
+
+function filterItems(items) {
+  if(activeFilters.size === 0) return items;
+  const industries = ['Bollywood','Hollywood'].filter(k => activeFilters.has(k));
+  const types = ['Movie','Series'].filter(k => activeFilters.has(k));
+  return items.filter(i => {
+    const iOk = industries.length === 0 || industries.includes(i.industry);
+    const tOk = types.length === 0 || types.includes(i.type);
+    return iOk && tOk;
+  });
+}
+
+function renderWatched() {
+  const all = watched;
+  const items = filterItems(all);
+  const bCount = all.filter(i => i.industry === 'Bollywood').length;
+  const hCount = all.filter(i => i.industry === 'Hollywood').length;
+  const sCount = all.filter(i => i.type === 'Series').length;
+
+  document.getElementById('watched-count').textContent = `${items.length} titles`;
+  document.getElementById('watched-stats').innerHTML = `
+    <div class="stat-cell"><div class="stat-num">${all.length}</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-cell"><div class="stat-num">${bCount}</div><div class="stat-lbl">Bollywood</div></div>
+    <div class="stat-cell"><div class="stat-num">${hCount}</div><div class="stat-lbl">Hollywood</div></div>
+  `;
+
+  const el = document.getElementById('watched-list');
+  if(!items.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-title">Nothing here</div><div class="empty-state-sub">Try changing your filters</div></div>';
+    return;
+  }
+  el.innerHTML = items.map((i, idx) => {
+    const inWL = watchlist.some(w => w.title.toLowerCase() === i.title.toLowerCase());
+    return `<div class="movie-row">
+      <div class="movie-num">${String(idx+1).padStart(2,'0')}</div>
+      <div class="movie-industry-bar ${i.industry.toLowerCase()}"></div>
+      <div class="movie-content">
+        <div class="movie-title-text">${i.title}<span class="type-tag ${i.type.toLowerCase()}">${i.type}</span></div>
+        <div class="movie-byline">${i.industry}</div>
+        ${i.actor ? `<div class="movie-actor-line">${i.actor}</div>` : ''}
+        ${i.note ? `<div class="movie-note-line">${i.note}</div>` : ''}
+      </div>
+      <div class="movie-actions">
+        <button class="act-btn act-del" onclick="delItem('watched',${i.id})">remove</button>
+        <button class="act-btn act-edit" onclick="openEdit('watched',${i.id})">edit</button>
+        ${inWL
+          ? `<button class="act-btn act-listed" disabled>listed</button>`
+          : `<button class="act-btn act-list" onclick="copyToWatchlist(${i.id})">+ list</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderWatchlist() {
+  const all = watchlist;
+  const items = filterItems(all);
+  const bCount = all.filter(i => i.industry === 'Bollywood').length;
+  const hCount = all.filter(i => i.industry === 'Hollywood').length;
+
+  document.getElementById('watchlist-count').textContent = `${items.length} titles`;
+  document.getElementById('watchlist-stats').innerHTML = `
+    <div class="stat-cell"><div class="stat-num">${all.length}</div><div class="stat-lbl">To watch</div></div>
+    <div class="stat-cell"><div class="stat-num">${bCount}</div><div class="stat-lbl">Bollywood</div></div>
+    <div class="stat-cell"><div class="stat-num">${hCount}</div><div class="stat-lbl">Hollywood</div></div>
+  `;
+
+  const el = document.getElementById('watchlist-list');
+  if(!items.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-title">Empty</div><div class="empty-state-sub">Add something to watch</div></div>';
+    return;
+  }
+  el.innerHTML = items.map((i, idx) => `
+    <div class="movie-row">
+      <div class="movie-num">${String(idx+1).padStart(2,'0')}</div>
+      <div class="movie-industry-bar ${i.industry.toLowerCase()}"></div>
+      <div class="movie-content">
+        <div class="movie-title-text">${i.title}<span class="type-tag ${i.type.toLowerCase()}">${i.type}</span></div>
+        <div class="movie-byline">${i.industry}</div>
+        ${i.actor ? `<div class="movie-actor-line">${i.actor}</div>` : ''}
+        ${i.note ? `<div class="movie-note-line">${i.note}</div>` : ''}
+      </div>
+      <div class="movie-actions">
+        <button class="act-btn act-del" onclick="delItem('watchlist',${i.id})">remove</button>
+        <button class="act-btn act-edit" onclick="openEdit('watchlist',${i.id})">edit</button>
+        <button class="act-btn act-done" onclick="doneWatching(${i.id})">✓ done</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderActors() {
+  const el = document.getElementById('actors-list');
+  document.getElementById('actors-count').textContent = `${actors.length} people`;
+  if(!actors.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-title">No one yet</div></div>';
+    return;
+  }
+  el.innerHTML = actors.slice().reverse().map(a => `
+    <div class="actor-row">
+      <div class="actor-initial">${a.name[0]}</div>
+      <div class="actor-info">
+        <div class="actor-name-text">${a.name}</div>
+        <div class="actor-sub">${a.role} · ${a.industry}</div>
+        ${a.note ? `<div class="actor-note-text">${a.note}</div>` : ''}
+      </div>
+      <button class="actor-del-btn" onclick="delActor(${a.id})">remove</button>
+    </div>`).join('');
+}
+
+function renderAll() {
+  renderWatched();
+  renderWatchlist();
+  renderActors();
+}
+
+function addWatched() {
+  const title = document.getElementById('add-title').value.trim();
+  if(!title) { toast('Enter a title'); return; }
+  watched.push({ id: Date.now(), title, industry: document.getElementById('add-industry').value, type: document.getElementById('add-type').value, actor: document.getElementById('add-actor').value.trim()||null, note: document.getElementById('add-note').value.trim()||null });
+  save('mv_watched', watched);
+  document.getElementById('add-title').value = '';
+  document.getElementById('add-actor').value = '';
+  document.getElementById('add-note').value = '';
+  toast('Added to watched');
+  renderAll();
+}
+
+function addWatchlist() {
+  const title = document.getElementById('wl-title').value.trim();
+  if(!title) { toast('Enter a title'); return; }
+  watchlist.push({ id: Date.now(), title, industry: document.getElementById('wl-industry').value, type: document.getElementById('wl-type').value, actor: document.getElementById('wl-actor').value.trim()||null, note: document.getElementById('wl-note').value.trim()||null });
+  save('mv_watchlist', watchlist);
+  document.getElementById('wl-title').value = '';
+  document.getElementById('wl-actor').value = '';
+  document.getElementById('wl-note').value = '';
+  toast('Added to watchlist');
+  renderAll();
+}
+
+function addActor() {
+  const name = document.getElementById('actor-name').value.trim();
+  if(!name) { toast('Enter a name'); return; }
+  actors.push({ id: Date.now(), name, industry: document.getElementById('actor-industry').value, role: document.getElementById('actor-role').value, note: document.getElementById('actor-note').value.trim()||null });
+  save('mv_actors', actors);
+  document.getElementById('actor-name').value = '';
+  document.getElementById('actor-note').value = '';
+  toast('Added');
+  renderAll();
+}
+
+function delItem(list, id) {
+  if(list === 'watched') { watched = watched.filter(i => i.id !== id); save('mv_watched', watched); }
+  else { watchlist = watchlist.filter(i => i.id !== id); save('mv_watchlist', watchlist); }
+  renderAll(); toast('Removed');
+}
+
+function delActor(id) {
+  actors = actors.filter(a => a.id !== id);
+  save('mv_actors', actors);
+  renderAll(); toast('Removed');
+}
+
+function copyToWatchlist(id) {
+  const item = watched.find(i => i.id === id);
+  if(!item) return;
+  if(watchlist.some(w => w.title.toLowerCase() === item.title.toLowerCase())) { toast('Already in watchlist'); return; }
+  watchlist.push({ ...item, id: Date.now() });
+  save('mv_watchlist', watchlist);
+  toast('Copied to watchlist');
+  renderAll();
+}
+
+function doneWatching(id) {
+  watchlist = watchlist.filter(i => i.id !== id);
+  save('mv_watchlist', watchlist);
+  toast('Removed from watchlist');
+  renderAll();
+}
+
+function openEdit(list, id) {
+  const src = list === 'watched' ? watched : watchlist;
+  const item = src.find(i => i.id === id);
+  if(!item) return;
+  editingId = id; editingList = list;
+  document.getElementById('edit-title').value = item.title;
+  document.getElementById('edit-industry').value = item.industry;
+  document.getElementById('edit-type').value = item.type;
+  document.getElementById('edit-actor').value = item.actor || '';
+  document.getElementById('edit-note').value = item.note || '';
+  document.getElementById('edit-modal').classList.add('show');
+}
+
+function closeEdit() {
+  editingId = null; editingList = null;
+  document.getElementById('edit-modal').classList.remove('show');
+}
+
+function saveEdit() {
+  const title = document.getElementById('edit-title').value.trim();
+  if(!title) { toast('Enter a title'); return; }
+  const src = editingList === 'watched' ? watched : watchlist;
+  const item = src.find(i => i.id === editingId);
+  if(item) {
+    item.title = title;
+    item.industry = document.getElementById('edit-industry').value;
+    item.type = document.getElementById('edit-type').value;
+    item.actor = document.getElementById('edit-actor').value.trim() || null;
+    item.note = document.getElementById('edit-note').value.trim() || null;
+  }
+  save('mv_' + editingList, editingList === 'watched' ? watched : watchlist);
+  closeEdit(); toast('Updated'); renderAll();
+}
+
+updateFilters();
+renderAll();
+</script>
+</body>
+</html>
